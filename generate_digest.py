@@ -14,7 +14,7 @@ import requests
 
 OUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "public")
 
-# Claude Sonnet 5, via the Claude Code CLI in print mode — billed against the
+# Claude Opus 5.5 (since 2026-10-22; Sonnet 5 before), via the Claude Code CLI in print mode — billed against the
 # user's own Claude subscription (CLAUDE_CODE_OAUTH_TOKEN), not metered API usage.
 # Was opencode Zen's free-tier Muse Spark 1.2 (before that, DeepSeek V4 Flash).
 CLAUDE_MODEL = "claude-opus-5-5"
@@ -1094,7 +1094,7 @@ def build_html(digest_content, newsletters, rss_articles, tldr_articles, your_da
     </script>
     <footer>
         <div class="health">{health_line}</div>
-        Auto-generated from priority RSS feeds using Claude Sonnet 5
+        Auto-generated from newsletters and RSS feeds using Claude Opus 5.5
     </footer>
 </body>
 </html>"""

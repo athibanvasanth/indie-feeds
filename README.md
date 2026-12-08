@@ -15,13 +15,13 @@ The Wire also generates ~50 per-category feeds (politics, rights, economy, etc.)
 
 ## Daily Digest
 
-An AI-summarized digest of the day's news, generated once a day and published at [digest.html](https://athibanvasanth.github.io/indie-feeds/digest.html).
+An AI-summarized digest of the day's news, generated once a day and published at [digest.html](https://athibanvasanth.github.io/indie-feeds/digest.html) (password-locked: the page is AES-GCM encrypted in the browser).
 
-- **Newsletters** (full content via [kill-the-newsletter](https://kill-the-newsletter.com/)): Guardian, NYTimes, The Wire Daily, The Hindu
-- **RSS articles**: The Hindu (Coimbatore), Democracy Now!, Scroll Newsletter, Simon Willison, Boris Cherny
+- **Newsletters** (full content via [kill-the-newsletter](https://kill-the-newsletter.com/), Scroll via a feed converter): Guardian, NYTimes, The Wire Daily, The Hindu, Scroll
+- **RSS articles**: The Hindu (Coimbatore), The News Minute, The Indian Express (via Bing News), The Wire, Mint, The Caravan, Al Jazeera, Democracy Now!, Simon Willison, Rest of World, Boris Cherny
 - **Tech**: TLDR Tech (scraped daily)
 
-`generate_digest.py` fetches everything from the last 28 hours, decodes tracking URLs (awstrack, ablink, piano.io), and feeds it to Claude Sonnet 5 (via the Claude Code CLI, billed against the subscription) to produce a structured HTML digest with sections for Today's Briefing, Top Stories, India, World, Tech, and more.
+`generate_digest.py` fetches everything from the last 28 hours, decodes tracking URLs (awstrack, ablink, piano.io), and feeds it to Claude Opus 5.5 (via the Claude Code CLI, billed against the subscription) to produce a structured HTML digest with sections for Today's Briefing, India, World, Tech, and more. Every story carries a link, and the footer shows a health line per source.
 
 ## How It Works
 
@@ -29,7 +29,7 @@ Each generator script targets a different site using whatever structured data is
 
 - `generate_feed.py` — The Wire (WordPress API, fetches categories dynamically)
 - `generate_caravan_feed.py` — The Caravan (JSON-LD structured data)
-- `generate_digest.py` — Daily digest (newsletters + RSS + TLDR → Claude Sonnet 5 summary)
+- `generate_digest.py` — Daily digest (newsletters + RSS + TLDR → Claude Opus 5.5 summary)
 
 All feeds are RSS 2.0 with media thumbnails, full HTML content, author info, and categories.
 
@@ -53,11 +53,11 @@ python generate_digest.py
 
 ## Deployment
 
-GitHub Actions runs the feed generators every hour; the same hourly run also checks whether today's (UTC) digest already exists and only regenerates it once, on the first run after UTC midnight. Everything then deploys to GitHub Pages via `actions/deploy-pages`.
+GitHub Actions runs the feed generators hourly (at minute 37; GitHub drops many scheduled runs, so in practice 3–5 a day). The same run checks whether today's (UTC) digest already exists and regenerates it only once, on the first run after UTC midnight. A laptop timer (`digest-trigger.timer`, in the dotfiles repo) dispatches the workflow when the live digest isn't today's. Everything then deploys to GitHub Pages via `actions/deploy-pages`.
 
 ## Tests
 
-`python3 -m unittest test_digest` — covers the two helpers that broke before (`clean_digest`, `rss2json_to_rss`).
+`python3 -m unittest test_digest` — covers `clean_digest`, `rss2json_to_rss` and the feed-route fallback (`fetch_feed_any`).
 
 ## License
 
