@@ -45,10 +45,10 @@ def fetch_article_urls():
 
 
 def is_article_node(data):
-    node_type = data.get("@type")
-    return node_type == "Article" or (
-        isinstance(node_type, list) and "Article" in node_type
-    )
+    # Any schema.org Article subtype: the site switched to "NewsArticle" in Dec 2026.
+    types = data.get("@type")
+    types = types if isinstance(types, list) else [types]
+    return any(isinstance(t, str) and t.endswith("Article") for t in types)
 
 
 def fetch_article_meta(path):
