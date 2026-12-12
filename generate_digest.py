@@ -837,8 +837,33 @@ def encrypt_page(page, password, title, health=""):
     iv = os.urandom(12)
     ct = AESGCM(lock_key(password)).encrypt(iv, page.encode("utf-8"), None)
     b64 = lambda x: base64.b64encode(x).decode()
-    return LOCK_TEMPLATE.replace("{TITLE}", html_mod.escape(title)).replace("{SALT}", b64(LOCK_SALT)) \
-        .replace("{ITER}", str(LOCK_ITER)).replace("{IV}", b64(iv)).replace("{CT}", b64(ct)).replace("{HEALTH}", health)
+    return lock_shell(html_mod.escape(title), b64(iv), b64(ct), health)
+
+
+def lock_shell(title, iv, ct, health):
+    return LOCK_TEMPLATE.replace("{TITLE}", title).replace("{SALT}", base64.b64encode(LOCK_SALT).decode()) \
+        .replace("{ITER}", str(LOCK_ITER)).replace("{IV}", iv).replace("{CT}", ct).replace("{HEALTH}", health)
+
+
+def rewrap_preserved():
+    # A digest that is already current isn't rebuilt, so it keeps the lock page it was
+    # built with. Re-wrap its ciphertext (untouched, no password needed) in the current
+    # LOCK_TEMPLATE so a template fix (e.g. the favicon, 2026-12-12) goes live the same day.
+    path = os.path.join(OUT_DIR, "digest.html")
+    try:
+        with open(path, encoding="utf-8") as f:
+            shell = f.read()
+    except OSError:
+        return
+    get = lambda pat: (m := re.search(pat, shell, re.DOTALL)) and m.group(1)
+    title, iv, ct = get(r"<title>(.*?)</title>"), get(r'data-iv="([^"]+)"'), get(r'data-ct="([^"]+)"')
+    if not (title and iv and ct):
+        return
+    page = lock_shell(title, iv, ct, get(r'<div hidden class="health">(.*?)</div></body>') or "")
+    if page != shell:
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(page)
+        print("Re-wrapped the preserved digest in the current lock page")
 
 
 def decrypt_page(shell, password):

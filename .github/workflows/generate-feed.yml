@@ -80,6 +80,11 @@ jobs:
         continue-on-error: true
         run: python -c "import generate_digest as g; print('needed=' + ('false' if g.digest_already_current() and '${{ inputs.force_digest }}' != 'true' else 'true'))" >> "$GITHUB_OUTPUT"
 
+      - name: Refresh the preserved digest's lock page
+        if: steps.digest.outputs.needed == 'false'
+        continue-on-error: true
+        run: python -c "import generate_digest as g; g.rewrap_preserved()"
+
       - name: Install Claude Code CLI
         if: steps.digest.outputs.needed != 'false'
         run: |
